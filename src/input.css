@@ -1,0 +1,182 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   Self-hosted fonts — bundled as woff2 so the demo runs offline
+   straight from the folder (no CDN, no network at runtime).
+   Paths are relative to the built stylesheet at /assets/app.css.
+   ============================================================ */
+@font-face {
+  font-family: "IBM Plex Sans"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("../fonts/ibm-plex-sans-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Sans"; font-style: normal; font-weight: 500; font-display: swap;
+  src: url("../fonts/ibm-plex-sans-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Sans"; font-style: normal; font-weight: 600; font-display: swap;
+  src: url("../fonts/ibm-plex-sans-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Space Grotesk"; font-style: normal; font-weight: 500; font-display: swap;
+  src: url("../fonts/space-grotesk-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Space Grotesk"; font-style: normal; font-weight: 600; font-display: swap;
+  src: url("../fonts/space-grotesk-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Space Grotesk"; font-style: normal; font-weight: 700; font-display: swap;
+  src: url("../fonts/space-grotesk-700.woff2") format("woff2");
+}
+
+@layer base {
+  :root { color-scheme: light; }
+  html, body { height: 100%; }
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+    /* tabular figures everywhere — MRNs, tokens, bed IDs and times align in columns */
+    font-feature-settings: "tnum" 1;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, h4 { @apply font-display; letter-spacing: -0.01em; }
+  ::selection { background: rgba(28, 42, 52, 0.12); }
+  :focus-visible {
+    outline: 2px solid theme(colors.primary.DEFAULT);
+    outline-offset: 2px;
+    border-radius: 5px;
+  }
+  /* quiet scrollbars */
+  * { scrollbar-width: thin; scrollbar-color: #cfd5de transparent; }
+  *::-webkit-scrollbar { width: 10px; height: 10px; }
+  *::-webkit-scrollbar-thumb {
+    background: #d3d8e0; border: 3px solid transparent;
+    background-clip: content-box; border-radius: 9px;
+  }
+  *::-webkit-scrollbar-thumb:hover { background: #b9c0cc; background-clip: content-box; }
+}
+
+@layer components {
+  /* ---------------- buttons ---------------- */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 h-9 px-3.5 rounded-lg text-sm font-medium
+           whitespace-nowrap select-none transition-colors duration-150
+           disabled:opacity-50 disabled:pointer-events-none;
+  }
+  .btn svg { @apply w-[18px] h-[18px]; }
+  .btn-primary { @apply bg-primary text-primary-fg hover:bg-primary-hover; }
+  .btn-secondary { @apply bg-surface text-ink border border-hairline hover:bg-canvas; }
+  .btn-ghost { @apply text-muted hover:text-ink hover:bg-canvas; }
+  .btn-danger { @apply bg-status-cancelled-soft text-status-cancelled-text hover:brightness-[0.97]; }
+  .btn-sm { @apply h-8 px-3 text-xs; }
+  .btn-icon {
+    @apply inline-flex items-center justify-center h-9 w-9 rounded-lg text-muted
+           hover:text-ink hover:bg-canvas transition-colors;
+  }
+  .btn-icon svg { @apply w-[18px] h-[18px]; }
+
+  /* ---------------- surfaces ---------------- */
+  .card { @apply bg-surface border border-hairline rounded-xl shadow-card; }
+
+  /* ---------------- forms ---------------- */
+  .label { @apply block text-xs font-medium text-muted mb-1.5; }
+  .input, .select, .textarea {
+    @apply w-full h-9 rounded-lg border border-hairline bg-surface px-3 text-sm text-ink
+           placeholder:text-muted/60 transition-colors
+           focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15;
+  }
+  .textarea { @apply h-auto py-2 leading-relaxed; }
+  .field-error { @apply border-status-cancelled ring-2 ring-status-cancelled/15; }
+
+  /* ---------------- slot picker ---------------- */
+  .slot {
+    @apply inline-flex items-center justify-center h-9 rounded-lg border border-hairline bg-surface
+           text-sm tabular-nums text-ink transition-all hover:border-primary/50
+           disabled:cursor-not-allowed;
+  }
+  .slot:disabled { @apply opacity-40 hover:border-hairline; }
+  .slot-booked { @apply line-through; }
+  .slot.is-selected { @apply border-primary bg-primary text-primary-fg ring-2 ring-primary/20; }
+
+  /* ---------------- badge (neutral base; status hue applied by status-badge.js) ---------------- */
+  .badge {
+    @apply inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full border border-hairline
+           bg-canvas text-xs font-medium text-muted;
+  }
+  .badge .dot { @apply w-1.5 h-1.5 rounded-full bg-current; }
+
+  /* ---------------- table ---------------- */
+  .table { @apply w-full text-sm border-collapse; }
+  .table thead th {
+    @apply text-left text-2xs font-medium uppercase tracking-wider text-muted pb-2 px-3;
+  }
+  .table tbody td { @apply px-3 py-2.5 border-t border-hairline align-middle; }
+  .table tbody tr:hover { @apply bg-canvas/60; }
+
+  /* ---------------- sidebar nav ---------------- */
+  .navlink {
+    @apply relative flex items-center gap-3 h-9 px-3 rounded-lg text-sm text-muted
+           transition-colors hover:text-ink hover:bg-canvas;
+  }
+  .navlink svg { @apply w-[18px] h-[18px] shrink-0; }
+  .navlink.is-active { @apply text-ink bg-canvas font-medium; }
+  .navlink.is-active::before {
+    content: ""; @apply absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-full bg-primary;
+  }
+
+  /* ---------------- segmented control (role switcher) ---------------- */
+  .segmented { @apply inline-flex items-center gap-0.5 p-0.5 rounded-lg border border-hairline bg-canvas; }
+  .seg {
+    @apply inline-flex items-center gap-1.5 h-8 px-3 rounded-[7px] text-xs font-medium
+           text-muted transition-colors hover:text-ink;
+  }
+  .seg svg { @apply w-[15px] h-[15px]; }
+  .seg.is-active { @apply bg-surface text-ink shadow-card; }
+
+  /* ---------------- skeleton (never a spinner) ---------------- */
+  .skeleton { @apply relative overflow-hidden rounded-md bg-hairline/70; }
+  .skeleton::after {
+    content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+    animation: mf-shimmer 1.4s infinite;
+  }
+
+  /* ---------------- toast ---------------- */
+  .toast {
+    @apply flex items-center gap-2.5 min-w-[240px] max-w-sm pl-3.5 pr-4 h-11 rounded-lg
+           bg-primary text-primary-fg text-sm shadow-pop;
+  }
+  .toast .dot { @apply w-2 h-2 rounded-full shrink-0; }
+
+  /* ---------------- modal ---------------- */
+  .modal-backdrop { @apply fixed inset-0 z-40 bg-ink/25 backdrop-blur-[1px]; }
+  .modal-panel {
+    @apply relative z-50 w-full max-w-lg mx-auto card shadow-pop overflow-hidden;
+  }
+}
+
+/* ============================================================
+   Motion — the 180ms view transition + keyframes.
+   Kept out of @layer so they always win, and honour reduced motion.
+   ============================================================ */
+#view { transition: opacity 180ms ease, transform 180ms ease; will-change: opacity, transform; }
+#view.view-leaving { opacity: 0; transform: translateY(4px); }
+
+.toast-enter { animation: mf-fade-in-up 200ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.toast-leave { animation: mf-fade-out 160ms ease-in both; }
+
+@keyframes mf-shimmer { to { transform: translateX(100%); } }
+@keyframes mf-fade-in-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes mf-fade-out { to { opacity: 0; transform: translateY(4px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  #view { transition: none; }
+  .skeleton::after { animation: none; }
+  .toast-enter, .toast-leave { animation: none; }
+  * { scroll-behavior: auto !important; }
+}

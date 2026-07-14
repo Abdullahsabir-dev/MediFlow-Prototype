@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en" class="h-full">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MediFlow — Patient Portal</title>
+    <meta name="description" content="MediFlow patient appointment & admission portal — demo prototype." />
+    <link rel="stylesheet" href="assets/app.css" />
+  </head>
+  <body class="h-full">
+    <!-- App shell is built by js/main.js into #app -->
+    <div id="app" class="h-full"></div>
+
+    <!-- Overlay roots -->
+    <div id="modal-root"></div>
+    <div id="toast-root" class="fixed z-50 bottom-5 right-5 flex flex-col-reverse gap-2 pointer-events-none"></div>
+
+    <!-- Bundled ES modules → one classic script, so it runs from file:// with no server -->
+    <script src="assets/app.js"></script>
+  </body>
+</html>
