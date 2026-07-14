@@ -1,10 +1,11 @@
 // Doctor → Consultation. Vitals, symptoms, diagnosis, dynamic prescription rows,
-// notes, follow-up. Complete visit → completed (writes the consultation record).
-// (Admit patient is added in Phase 6.)
+// notes, follow-up. Record the consultation, then Complete visit → completed, or
+// Admit patient → pick a ward + free bed → admitted (Phase 6).
 import { el, icon, fmtTime, toast } from "../../ui.js";
 import { navigate } from "../../router.js";
 import * as doctorsSvc from "../../services/doctors.js";
 import * as appointments from "../../services/appointments.js";
+import { openAdmitDialog } from "../../components/admit-dialog.js";
 
 function labeled(label, control, cls) {
   return el("div", { class: cls || "" }, el("label", { class: "label" }, label), control);
@@ -85,14 +86,16 @@ export function consultationView(id) {
 
   const num = (inp) => (inp.value.trim() ? Number(inp.value) : null);
 
-  function complete() {
-    if (!diagnosis.value.trim()) {
-      diagnosis.classList.add("field-error");
-      diagErr.classList.remove("hidden");
-      diagnosis.focus();
-      return;
-    }
-    const consultation = {
+  function requireDiagnosis() {
+    if (diagnosis.value.trim()) return true;
+    diagnosis.classList.add("field-error");
+    diagErr.classList.remove("hidden");
+    diagnosis.focus();
+    return false;
+  }
+
+  function buildConsultation() {
+    return {
       vitals: { bp: bp.value.trim() || null, pulse: num(pulse), tempC: num(temp), spo2: num(spo2), weightKg: num(weight) },
       symptoms: symptoms.value.trim() || null,
       diagnosis: diagnosis.value.trim(),
@@ -100,9 +103,19 @@ export function consultationView(id) {
       notes: notes.value.trim() || null,
       followUpDate: followUp.value || null,
     };
-    appointments.complete(id, { doctor, consultation });
+  }
+
+  function complete() {
+    if (!requireDiagnosis()) return;
+    appointments.complete(id, { doctor, consultation: buildConsultation() });
     toast(`Visit completed — ${a.patient ? a.patient.fullName : "patient"}`, { type: "success" });
     navigate("#/doctor/queue");
+  }
+
+  function admit() {
+    if (!requireDiagnosis()) return;
+    appointments.recordConsultation(id, { doctor, consultation: buildConsultation() });
+    openAdmitDialog({ appointment: a, doctor, onAdmitted: () => navigate(`#/doctor/appointments/${id}`) });
   }
 
   diagnosis.addEventListener("input", () => {
@@ -151,6 +164,7 @@ export function consultationView(id) {
       "div",
       { class: "flex items-center justify-end gap-2" },
       el("button", { type: "button", class: "btn btn-ghost", onClick: () => navigate("#/doctor/queue") }, "Cancel"),
+      el("button", { type: "button", class: "btn btn-secondary", onClick: admit }, icon("bed", { size: 18 }), "Admit patient"),
       el("button", { type: "button", class: "btn btn-primary", onClick: complete }, icon("check", { size: 18 }), "Complete visit")
     )
   );

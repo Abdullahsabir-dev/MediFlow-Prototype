@@ -15,6 +15,8 @@ import { receptionAppointmentsView } from "./views/reception/appointments.js";
 import { doctorQueueView } from "./views/doctor/queue.js";
 import { doctorPatientsView } from "./views/doctor/patients.js";
 import { consultationView } from "./views/doctor/consultation.js";
+import { bedBoardView } from "./views/ward/beds.js";
+import { admissionsView } from "./views/ward/admissions.js";
 import * as patients from "./services/patients.js";
 import * as appts from "./services/appointments.js";
 import { store } from "./store.js";
@@ -33,6 +35,8 @@ const BUILT = {
   "#/reception/checkin": { title: "Check-in", view: checkInView },
   "#/doctor/queue": { title: "Queue", view: () => doctorQueueView(demoDoctorId()) },
   "#/doctor/patients": { title: "Patients", view: () => doctorPatientsView(demoDoctorId()) },
+  "#/ward/beds": { title: "Bed board", view: bedBoardView },
+  "#/ward/admissions": { title: "Admissions", view: admissionsView },
 };
 
 export function buildRoutes() {

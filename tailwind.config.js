@@ -12,7 +12,7 @@ module.exports = {
   safelist: [
     {
       pattern:
-        /(bg|text|border|ring|fill)-status-(scheduled|checked-in|in-consultation|completed|admitted|discharged|cancelled|no-show)(-soft|-text)?/,
+        /(bg|text|border|ring|fill|stroke)-status-(scheduled|checked-in|in-consultation|completed|admitted|discharged|cancelled|no-show)(-soft|-text)?/,
     },
   ],
   theme: {

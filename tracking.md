@@ -1,7 +1,7 @@
 # tracking.md — MediFlow build board
 
 **Stack:** static HTML + Tailwind (CLI build) + vanilla JS modules + localStorage. No backend.
-**Status:** Phase 5 complete — check-in & doctor queue (the cross-persona moment) built and verified
+**Status:** Phase 6 complete — wards, beds, admission & discharge built and verified. Golden flow now runs Register → … → Admit → Discharge end to end.
 **Demo date:** _fill in_
 **Rule:** one task at a time, top to bottom. Tick the box, log the session, stop.
 
@@ -69,12 +69,14 @@
 > **Also:** `appointments` service gained `today/scheduledToday/queueFor/rosterFor` + lifecycle actions `checkIn/callPatient/complete`. New screens: reception Check-in + Appointments, doctor Queue + Patients (roster) + Consultation; routes `#/doctor/consult/:id`, `#/doctor/appointments/:id`. Doctor persona bound to demo doctor `doc_01`.
 
 ## Phase 6 — Wards, beds, admission
-- [ ] **BedBoard** — grid of bed tiles, colour-coded free / occupied / cleaning; readable across a room
-- [ ] Ward occupancy ring per ward, animated
-- [ ] Admit flow: ward → free beds only → assign → bed tile flips to occupied, ring redraws, toast
-- [ ] Admissions list: patient, ward, bed, doctor, admitted at, days in
-- [ ] Discharge → bed freed, discharge summary, `discharged`
-- **Demo checkpoint:** admit a patient and let the client watch the board change
+- [x] **BedBoard** — grid of bed tiles, colour-coded free / occupied / cleaning; readable across a room (occupied = admitted hue, the only saturated colour; rest stay quiet)
+- [x] Ward occupancy ring per ward, animated (hand-rolled SVG donut, `occupancy-ring.js`)
+- [x] Admit flow: ward → free beds only → assign → bed occupied, admission created, `in_consultation → admitted`, toast — triggered from the doctor consultation (`admit-dialog.js`)
+- [x] Admissions list: patient, ward, bed, doctor, admitted at, days in (dense table, Discharge per row, row animates out)
+- [x] Discharge → bed freed, discharge summary, `admitted → discharged`; on the bed board the tile flips free + the ring redraws live
+- **Demo checkpoint:** admit a patient (doctor) → switch to Ward → discharge from the board and watch the tile flip + ring redraw ✅
+
+> **Also:** `services/wards.js` (occupancy, currentAdmissions, `admit()`, `discharge()`); components `occupancy-ring.js`, `bed-board.js`, `admit-dialog.js`, `discharge-dialog.js`. `appointments.recordConsultation()` writes the consult record on the admit branch (so admitted visits still show a consultation card). Consultation screen now has both **Admit patient** and **Complete visit** (no dead button). Routes `#/ward/beds`, `#/ward/admissions` wired. Added `stroke` to the Tailwind status safelist for the ring arc. Build clean (98.1kb); 27-assertion data-layer harness (admit/discharge round-trips, illegal-transition guard, persistence, reset) + 12-assertion jsdom render smoke both pass; all prior suites unaffected.
 
 ## Phase 7 — Admin dashboard
 - [ ] KPI cards with animated counters: appointments today, patients waiting, bed occupancy, no-show rate
@@ -104,6 +106,7 @@
 | 2026-07-14 | Phase 4: `journey-timeline.js` (staggered draw-in rail from `appointmentEvents`), `my-appointments.js` (upcoming/past), shared `appointment-detail.js` (summary + timeline + consultation + admission), wired to Patient nav & Reception visit rows. Build clean (~63kb); 11-assertion Phase 4 test passes (one node per event across a full admit→discharge); boot + Phase 2/3 suites green. | Phase 5 — check-in & doctor queue (reception check-in, doctor queue, call patient, consultation form) |
 | 2026-07-14 | Phase 5: reception Check-in (row animates out) + Appointments overview; doctor Queue (call patient) + Patients roster + Consultation form (vitals, dynamic Rx rows, required diagnosis, Complete). `appointments` service actions checkIn/callPatient/complete. Build clean (80.5kb); 17-assertion Phase 5 test passes (check-in → queue → call → complete); all prior suites green. | Phase 6 — wards, beds, admission (BedBoard, occupancy rings, admit flow from consultation, discharge) |
 | 2026-07-14 | Patient Overview built (`views/patient/overview.js`, route `#/patient`) — greeting, next-appointment card with a mini status stepper, quick stats, recent visits, health snapshot. Replaces the last patient placeholder. Build clean; 7-assertion check passes. | Phase 6 — wards, beds, admission |
+| 2026-07-14 | Phase 6: `services/wards.js` + components `occupancy-ring` / `bed-board` / `admit-dialog` / `discharge-dialog`; ward views Bed board (occupied=admitted hue, animated rings, click-to-discharge with live tile-flip + ring redraw) and Admissions (dense table, discharge row animates out). Admit wired into the doctor consultation (ward → free beds only → assign; also records the consultation). `appointments.recordConsultation()` added; `stroke` added to Tailwind status safelist. Build clean (98.1kb); 27-assertion data harness + 12-assertion jsdom smoke both green. | Phase 7 — admin dashboard (KPI counters, per-day + department charts, doctors table) |
 
 ## Open questions for Abdullah
 - [ ] Demo date + length of the client's slot

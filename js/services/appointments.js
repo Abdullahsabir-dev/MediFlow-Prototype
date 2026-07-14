@@ -72,10 +72,15 @@ export function callPatient(id, doctor) {
 }
 
 export function complete(id, { doctor, consultation }) {
-  if (consultation) {
+  recordConsultation(id, { doctor, consultation });
+  return transition(id, "completed", { actorRole: "doctor", actorName: doctor.fullName, note: "Consultation completed" });
+}
+
+/** Write the consultation record without moving status (used before an admit). */
+export function recordConsultation(id, { doctor, consultation }) {
+  if (consultation && !store.find("consultations", (c) => c.appointmentId === id)) {
     store.insert("consultations", { appointmentId: id, doctorId: doctor.id, ...consultation, createdAt: new Date().toISOString() });
   }
-  return transition(id, "completed", { actorRole: "doctor", actorName: doctor.fullName, note: "Consultation completed" });
 }
 
 /** Consultation for an appointment, or null. */
